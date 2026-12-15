@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spin Your Trip | Spin a destination. Get a real plan.</title>
+<meta name="description" content="Spin a destination. Get a real plan. Book in minutes.">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+tailwind.config = { theme: { extend: { colors: { ink:'#12263A', sea:'#0E7C86', sun:'#FFC83D', mist:'#F3F8FA' } } } };
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: ui-rounded, "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif; color:#12263A; background:#fff; }
+  .pill { transition: all .2s; }
+  .pill[aria-pressed="true"] { background:#12263A; color:#fff; border-color:#12263A; }
+  .spin-btn { transition: transform .15s, box-shadow .2s; }
+  .spin-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 28px -8px rgba(14,124,134,.55); }
+  .spinning .globe { animation: rot 0.7s linear infinite; }
+  @keyframes rot { to { transform: rotate(360deg); } }
+  .shuffle { animation: flick .12s steps(2) infinite; }
+  @keyframes flick { 50% { opacity:.45; transform: translateY(-3px); } }
+  .land { animation: land .5s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes land { from { transform: scale(.92); opacity:.3; } to { transform: scale(1); opacity:1; } }
+  :focus-visible { outline: 3px solid #FFC83D; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior:auto !important; } }
+</style>
+</head>
+<body class="bg-white antialiased">
+
+<header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-100">
+  <div class="max-w-6xl mx-auto px-5 h-14 flex items-center justify-between">
+    <a href="#top" class="font-extrabold text-lg tracking-tight">Spin<span class="text-sea">Your</span>Trip</a>
+    <nav class="hidden sm:flex gap-6 text-sm font-medium text-slate-600">
+      <a href="#picker" class="hover:text-ink">Spin</a>
+      <a href="#addons" class="hover:text-ink">Trip add-ons</a>
+      <a href="#free-pdf" class="hover:text-ink">Free PDF</a>
+    </nav>
+  </div>
+</header>
+
+<!-- 1. HERO + PICKER -->
+<section id="top" class="bg-mist">
+  <div id="picker" class="max-w-4xl mx-auto px-5 pt-14 pb-16 text-center">
+    <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.05]">Spin Your Trip</h1>
+    <p class="mt-4 text-lg sm:text-xl text-slate-600 max-w-xl mx-auto">Spin a destination. Get a real plan. Book in minutes.</p>
+
+    <div class="mt-8 space-y-3" aria-label="Trip filters">
+      <div class="flex flex-wrap justify-center gap-2" id="vibePills" role="group" aria-label="Vibe"></div>
+      <div class="flex flex-wrap justify-center gap-2" id="lenPills" role="group" aria-label="Length"></div>
+    </div>
+
+    <button id="spinBtn" class="spin-btn mt-8 inline-flex items-center gap-3 bg-sea text-white font-bold text-lg px-9 py-4 rounded-full shadow-lg">
+      <svg class="globe w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
+      <span id="spinLabel">Spin Your Trip</span>
+    </button>
+    <p id="filterNote" class="mt-3 text-sm text-amber-700 min-h-[1.25rem]" role="status"></p>
+
+    <div id="result" class="hidden mt-4 text-left bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-8 max-w-2xl mx-auto" aria-live="polite">
+      <div class="flex flex-wrap gap-2 text-xs font-semibold" id="resTags"></div>
+      <h2 id="resTitle" class="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight"></h2>
+      <p id="resHook" class="mt-2 text-slate-600"></p>
+      <dl class="mt-5 grid grid-cols-2 gap-4 text-sm">
+        <div class="rounded-2xl bg-mist p-4"><dt class="text-slate-500">Ideal season</dt><dd id="resSeason" class="font-bold mt-1"></dd></div>
+        <div class="rounded-2xl bg-mist p-4"><dt class="text-slate-500">Estimated budget</dt><dd id="resBudget" class="font-bold mt-1"></dd></div>
+      </dl>
+      <div class="mt-6 flex flex-col sm:flex-row gap-3">
+        <button id="againBtn" class="px-6 py-3 rounded-full border-2 border-ink font-bold hover:bg-ink hover:text-white transition">Spin Again</button>
+        <button id="pdfJump" class="px-6 py-3 rounded-full bg-sun text-ink font-bold hover:brightness-95 transition">Get Free 2-Day PDF</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. ADD-ONS -->
+<section id="addons" class="max-w-6xl mx-auto px-5 py-16">
+  <h2 class="text-3xl font-extrabold tracking-tight">Book the pieces of your trip</h2>
+  <p class="mt-2 text-slate-600 max-w-xl">Everything you need once you have a destination. Each card links to a partner where you can compare and book.</p>
+  <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" id="addonGrid"></div>
+</section>
+
+<!-- 3. LEAD MAGNET -->
+<section id="free-pdf" class="bg-mist">
+  <div class="max-w-6xl mx-auto px-5 py-16 grid gap-8 lg:grid-cols-5">
+    <div class="lg:col-span-3 bg-white rounded-3xl shadow-lg border border-slate-100 p-6 sm:p-8">
+      <span class="inline-block text-xs font-bold bg-sun/60 rounded-full px-3 py-1">Free</span>
+      <h2 class="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight">Free 2-Day Sample Itinerary PDF + Packing Checklist</h2>
+      <p class="mt-2 text-slate-600">Your sample for: <strong id="pdfTrip">Turin & Northern Italy Winter Escape</strong></p>
+      <p id="pdfHint" class="text-sm text-slate-500 mt-1">Spin a different trip above and this sample adapts to it.</p>
+
+      <form id="leadForm" class="mt-6 flex flex-col sm:flex-row gap-3" novalidate>
+        <label for="email" class="sr-only">Email address</label>
+        <input id="email" type="email" required placeholder="you@email.com" class="flex-1 rounded-full border-2 border-slate-200 px-5 py-3 focus:border-sea outline-none">
+        <button type="submit" class="px-6 py-3 rounded-full bg-sea text-white font-bold hover:brightness-110 transition">Send me the PDF</button>
+      </form>
+      <p id="formError" class="mt-2 text-sm text-red-600 hidden">Enter a valid email address, like name@example.com.</p>
+
+      <div id="confirm" class="hidden mt-6 rounded-2xl bg-emerald-50 border border-emerald-200 p-5">
+        <p class="font-bold text-emerald-800">You're in. Your sample itinerary is ready.</p>
+        <p class="text-sm text-emerald-800/80 mt-1">Download it below. Next, hook this form to your email provider to send it automatically.</p>
+      </div>
+      <button id="dlBtn" disabled class="mt-5 px-6 py-3 rounded-full font-bold bg-slate-200 text-slate-400 cursor-not-allowed transition">Download 2-Day PDF</button>
+      <p id="pdfErr" class="mt-2 text-sm text-red-600 hidden">The PDF library didn't load. Check your internet connection and reload the page.</p>
+    </div>
+
+    <aside class="lg:col-span-2 bg-ink text-white rounded-3xl p-6 sm:p-8 flex flex-col">
+      <span class="inline-block self-start text-xs font-bold bg-sun text-ink rounded-full px-3 py-1">Full guide</span>
+      <h3 class="mt-3 text-2xl font-extrabold">Full Master Itinerary + 35+ Google Maps Pins</h3>
+      <ul class="mt-4 space-y-2 text-white/85 text-sm">
+        <li>Day-by-day plan with timings and backups</li>
+        <li>35+ saved pins for food, sights and transit</li>
+        <li>Booking order and budget tracker</li>
+      </ul>
+      <p class="mt-6 text-4xl font-extrabold">$14 <span class="text-base font-medium text-white/60">one-time</span></p>
+      <a href="#gumroad-checkout" data-placeholder="Replace with your Gumroad checkout URL" class="mt-auto pt-0 mt-6 text-center bg-sun text-ink font-bold rounded-full px-6 py-3 hover:brightness-95 transition">Get the Full Guide</a>
+      <p class="mt-3 text-xs text-white/50 text-center">Placeholder: connect Gumroad checkout link</p>
+    </aside>
+  </div>
+</section>
+
+<!-- 4. FOOTER -->
+<footer class="bg-ink text-white/80">
+  <div class="max-w-6xl mx-auto px-5 py-12 grid gap-8 sm:grid-cols-3">
+    <div>
+      <p class="font-extrabold text-white text-lg">Spin Your Trip</p>
+      <p class="mt-2 text-sm">Spin a destination. Get a real plan. Book in minutes.</p>
+    </div>
+    <div class="text-sm space-y-2">
+      <a href="#about" class="block hover:text-white">About</a>
+      <a href="#contact" class="block hover:text-white">Contact</a>
+      <a href="#privacy" class="block hover:text-white">Privacy Policy</a>
+      <a href="#terms" class="block hover:text-white">Terms</a>
+    </div>
+    <p class="text-sm"><strong class="text-white">Affiliate disclosure:</strong> Some outbound links may earn a commission at no extra cost to you.</p>
+  </div>
+  <div class="border-t border-white/10 text-center text-xs py-4 text-white/50">&copy; <span id="yr"></span> Spin Your Trip. All rights reserved.</div>
+</footer>
+
+<script>
+(function () {
+  const TRIPS = [
+    { id:'turin', title:'Turin & Northern Italy Winter Escape', season:'December to February', budget:'$900 - $1,500 per person', len:'4-5 Days',
+      vibes:['Food & Culture','Winter & Alpine'], hook:'Hot chocolate, baroque cafes and snow-capped Alps on the horizon.',
+      d1:['Morning: Egyptian Museum and Piazza Castello','Lunch: agnolotti del plin at a traditional trattoria','Afternoon: Mole Antonelliana panoramic lift','Evening: aperitivo in San Salvario with local vermouth'],
+      d2:['Morning: Porta Palazzo market for cheese and salami','Lunch: bicerin at Caffe Al Bicerin','Afternoon: day trip to the Langhe or a short Alpine cable car','Evening: bagna cauda dinner and a night walk under the arcades'],
+      pack:['Waterproof boots','Warm layers and thermal socks','Scarf, gloves, hat','Compact umbrella','Power adapter (Type L/F)','Comfortable walking shoes'],
+      tips:['Museum Pass Piemonte saves money on several sites','Aperitivo buffets can replace a full dinner','Regional trains are far cheaper than taxis for day trips'] },
+    { id:'rome', title:'Rome & Florence Classics', season:'April to June, September to October', budget:'$1,400 - $2,400 per person', len:'4-5 Days',
+      vibes:['City Break','Food & Culture'], hook:'Ancient ruins, Renaissance masterpieces and a high-speed train between them.',
+      d1:['Morning: Colosseum and Roman Forum (timed entry)','Lunch: cacio e pepe in Testaccio','Afternoon: Pantheon and Piazza Navona','Evening: sunset from the Gianicolo hill and dinner in Trastevere'],
+      d2:['Morning: Vatican Museums and St. Peter\'s','Lunch: pizza al taglio nearby','Afternoon: Trevi Fountain and Spanish Steps','Evening: train to Florence and a late stroll over Ponte Vecchio'],
+      pack:['Modest top/scarf for churches','Comfortable walking shoes','Refillable water bottle','Crossbody bag with zip','Power adapter (Type L/F)','Printed ticket QR codes'],
+      tips:['Book Colosseum and Uffizi tickets weeks ahead','Fountains give free drinking water','Eat standing at the bar to pay less for coffee'] },
+    { id:'amalfi', title:'Amalfi Coastal Break', season:'May to September', budget:'$1,200 - $2,200 per person', len:'2-Day Sample',
+      vibes:['Beach & Relax'], hook:'Cliffside villages, lemon groves and swims in impossibly blue water.',
+      d1:['Morning: ferry from Salerno to Amalfi','Lunch: seafood pasta on the harbor','Afternoon: Amalfi Cathedral and paper museum','Evening: limoncello toast at sunset'],
+      d2:['Morning: Path of the Gods hike (or a ferry to Positano)','Lunch: picnic with local cheese and fruit','Afternoon: beach time at Fornillo','Evening: dinner with a sea view'],
+      pack:['Swimwear and quick-dry towel','Sun hat and SPF 50','Sturdy sandals for stairs','Light layers for evenings','Small daypack','Motion-sickness tablets for ferries'],
+      tips:['Ferries beat the crowded coastal road','Stay in Minori or Maiori for lower prices','Travel in shoulder season to avoid peak rates'] },
+    { id:'tokyo', title:'Tokyo Food & Culture', season:'March to May, October to November', budget:'$1,800 - $3,000 per person', len:'4-5 Days',
+      vibes:['Food & Culture','City Break'], hook:'Sushi counters, quiet shrines and neon alleys, all on one metro pass.',
+      d1:['Morning: Senso-ji temple and Asakusa','Lunch: tempura or soba nearby','Afternoon: Ueno Park and museums','Evening: izakaya hopping in Yurakucho'],
+      d2:['Morning: Tsukiji outer market breakfast','Lunch: ramen in Shinjuku','Afternoon: Meiji Shrine and Harajuku','Evening: Shibuya Crossing and night views from Sky'],
+      pack:['Slip-on shoes (easy at temples)','Pocket Wi-Fi or eSIM','Cash and a Suica card','Small trash bag (few public bins)','Light rain jacket','Power adapter (Type A)'],
+      tips:['Convenience-store breakfasts are cheap and good','Get a Suica or Pasmo card for trains','Lunch sets cost a fraction of dinner prices'] },
+    { id:'lisbon', title:'Lisbon Weekend', season:'March to June, September to October', budget:'$600 - $1,100 per person', len:'2-Day Sample',
+      vibes:['City Break','Food & Culture'], hook:'Pastel de nata, tram rides and fado on a compact, walkable hillside city.',
+      d1:['Morning: Belem Tower and pasteis de Belem','Lunch: seafood at Time Out Market','Afternoon: Alfama streets and Sao Jorge Castle','Evening: fado dinner in Alfama'],
+      d2:['Morning: Tram 28 and Miradouro da Senhora do Monte','Lunch: bifana sandwich in Chiado','Afternoon: LX Factory and the river walk','Evening: sunset drinks at a rooftop bar in Bairro Alto'],
+      pack:['Shoes with grip (hills and cobbles)','Light jacket for evenings','Sunglasses','Small crossbody bag','Power adapter (Type F)','Reusable water bottle'],
+      tips:['Day pass covers trams, metro and buses','Walk uphill in the morning, ride down later','Skip tourist-menu restaurants near main squares'] }
+  ];
+  const ADDONS = [
+    { id:'flights', t:'Flights', d:'Compare fares and flexible dates to find the cheapest way in.', cta:'Find flights', ic:'M2 16l20-8-8 12-3-5-9 1z' },
+    { id:'hotels', t:'Hotels', d:'Stays near the sights, with free cancellation where possible.', cta:'Browse hotels', ic:'M3 20V8l9-5 9 5v12M9 20v-6h6v6' },
+    { id:'tours', t:'Tours & Activities', d:'Skip-the-line tickets, food tours and day trips.', cta:'See activities', ic:'M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z' },
+    { id:'insurance', t:'Travel Insurance', d:'Cover for cancellations, delays and medical surprises.', cta:'Get a quote', ic:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z' },
+    { id:'esim', t:'Travel eSIMs', d:'Mobile data the moment you land, with no roaming fees.', cta:'Get an eSIM', ic:'M7 3h7l4 4v14H7zM10 12h5M10 16h5' }
+  ];
+  const VIBES = ['All Vibes','Food & Culture','Winter & Alpine','City Break','Beach & Relax'];
+  const LENS = ['Any Length','2-Day Sample','4-5 Days'];
+  const lenLabel = l => l === '4-5 Days' ? '4\u20135 Days' : l;
+  let vibe = 'All Vibes', len = 'Any Length', current = null, spinning = false, unlocked = false;
+  const $ = id => document.getElementById(id);
+
+  // Pills
+  function makePills(box, items, get, set) {
+    items.forEach(v => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = lenLabel(v);
+      b.className = 'pill px-4 py-2 rounded-full border-2 border-slate-200 bg-white text-sm font-semibold hover:border-sea';
+      b.addEventListener('click', () => { set(v); [...box.children].forEach((c,i) => c.setAttribute('aria-pressed', items[i] === get())); });
+      b.setAttribute('aria-pressed', v === get());
+      box.appendChild(b);
+    });
+  }
+  makePills($('vibePills'), VIBES, () => vibe, v => vibe = v);
+  makePills($('lenPills'), LENS, () => len, v => len = v);
+
+  // Add-ons
+  $('addonGrid').innerHTML = ADDONS.map(a => `
+    <article class="rounded-3xl border border-slate-100 shadow-sm p-6 bg-white hover:shadow-lg transition flex flex-col">
+      <div class="w-11 h-11 rounded-2xl bg-sea/10 text-sea grid place-items-center">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${a.ic}"/></svg>
+      </div>
+      <h3 class="mt-4 text-lg font-bold">${a.t}</h3>
+      <p class="mt-1 text-sm text-slate-600 flex-1">${a.d}</p>
+      <span class="mt-4 self-start text-[11px] font-semibold bg-amber-100 text-amber-800 rounded-full px-2.5 py-1">Affiliate link or widget goes here</span>
+      <a href="#${a.id}" rel="sponsored noopener" class="mt-3 text-center font-bold rounded-full bg-ink text-white px-5 py-2.5 hover:bg-sea transition">${a.cta}</a>
+    </article>`).join('');
+
+  // Picking
+  function pool() {
+    let list = TRIPS.filter(t => (vibe === 'All Vibes' || t.vibes.includes(vibe)) && (len === 'Any Length' || t.len === len));
+    $('filterNote').textContent = '';
+    if (!list.length) {
+      list = TRIPS.filter(t => vibe === 'All Vibes' || t.vibes.includes(vibe));
+      $('filterNote').textContent = 'No trip matches both filters, so length was ignored for this spin.';
+    }
+    return list.length ? list : TRIPS;
+  }
+  function render(t, final) {
+    $('result').classList.remove('hidden');
+    $('resTitle').textContent = t.title;
+    $('resHook').textContent = t.hook;
+    $('resSeason').textContent = t.season;
+    $('resBudget').textContent = t.budget;
+    $('resTags').innerHTML = [...t.vibes, lenLabel(t.len)].map(x => `<span class="bg-sea/10 text-sea rounded-full px-3 py-1">${x}</span>`).join('');
+    $('result').classList.toggle('shuffle', !final);
+  }
+  function spin() {
+    if (spinning) return;
+    spinning = true;
+    const list = pool();
+    const choices = list.length > 1 ? list.filter(t => t !== current) : list;
+    const pick = choices[Math.floor(Math.random() * choices.length)];
+    document.body.classList.add('spinning');
+    $('spinBtn').disabled = true; $('againBtn').disabled = true;
+    $('spinLabel').textContent = 'Spinning...';
+    let i = 0;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = setInterval(() => { render(TRIPS[i++ % TRIPS.length], false); }, 110);
+    setTimeout(() => {
+      clearInterval(timer);
+      current = pick;
+      render(pick, true);
+      $('result').classList.remove('land'); void $('result').offsetWidth; $('result').classList.add('land');
+      document.body.classList.remove('spinning');
+      $('spinBtn').disabled = false; $('againBtn').disabled = false;
+      $('spinLabel').textContent = 'Spin Your Trip';
+      spinning = false;
+      updatePdfTrip();
+      if (!reduce) $('result').scrollIntoView({ behavior:'smooth', block:'nearest' });
+    }, reduce ? 200 : 1600);
+  }
+  $('spinBtn').addEventListener('click', spin);
+  $('againBtn').addEventListener('click', spin);
+  $('pdfJump').addEventListener('click', () => $('free-pdf').scrollIntoView({ behavior:'smooth' }));
+
+  // Lead magnet
+  const trip = () => current || TRIPS[0];
+  function updatePdfTrip() { $('pdfTrip').textContent = trip().title; }
+  $('leadForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = $('email').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { $('formError').classList.remove('hidden'); $('email').focus(); return; }
+    $('formError').classList.add('hidden');
+    // TODO: send `v` and trip().id to your email provider here (Mailchimp, ConvertKit, etc.)
+    unlocked = true;
+    $('confirm').classList.remove('hidden');
+    const b = $('dlBtn');
+    b.disabled = false;
+    b.className = 'mt-5 px-6 py-3 rounded-full font-bold bg-sun text-ink hover:brightness-95 transition';
+  });
+
+  $('dlBtn').addEventListener('click', () => {
+    if (!unlocked) return;
+    if (!window.jspdf) { $('pdfErr').classList.remove('hidden'); return; }
+    const t = trip(), doc = new window.jspdf.jsPDF({ unit:'pt', format:'a4' });
+    const W = 595, M = 48; let y = 0;
+    doc.setFillColor(14,124,134); doc.rect(0,0,W,110,'F');
+    doc.setTextColor(255); doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.text('SPIN YOUR TRIP', M, 38);
+    doc.setFontSize(22); doc.text(doc.splitTextToSize(t.title, W - 2*M), M, 70);
+    doc.setFontSize(11); doc.setFont('helvetica','normal'); doc.text('2-Day Sample Itinerary + Packing Checklist', M, 98);
+    y = 140; doc.setTextColor(18,38,58);
+    const need = h => { if (y + h > 790) { doc.addPage(); y = 56; } };
+    const head = s => { need(40); doc.setFont('helvetica','bold'); doc.setFontSize(15); doc.setTextColor(14,124,134); doc.text(s, M, y); y += 8; doc.setDrawColor(255,200,61); doc.setLineWidth(2); doc.line(M, y, M+60, y); y += 20; doc.setTextColor(18,38,58); };
+    const lines = arr => { doc.setFont('helvetica','normal'); doc.setFontSize(11); arr.forEach(s => { const w = doc.splitTextToSize(s, W - 2*M - 16); need(w.length*15+4); doc.text('-', M, y); doc.text(w, M+14, y); y += w.length*15 + 4; }); y += 10; };
+    doc.setFont('helvetica','normal'); doc.setFontSize(11);
+    doc.text('Best season: ' + t.season + '   |   Estimated budget: ' + t.budget, M, y); y += 30;
+    head('Day 1'); lines(t.d1);
+    head('Day 2'); lines(t.d2);
+    head('Packing checklist');
+    doc.setFont('helvetica','normal'); doc.setFontSize(11);
+    t.pack.forEach(s => { need(20); doc.setDrawColor(18,38,58); doc.setLineWidth(1); doc.rect(M, y-9, 10, 10); doc.text(s, M+20, y); y += 20; });
+    y += 10;
+    head('Budget tips'); lines(t.tips);
+    need(60); doc.setFontSize(10); doc.setTextColor(110);
+    doc.text(doc.splitTextToSize('Want the full plan? Get the Full Master Itinerary + 35+ Google Maps Pins at spinyourtrip.com. Prices and opening hours change, so confirm before you go.', W - 2*M), M, y);
+    doc.save('spin-your-trip-' + t.id + '-2-day-sample.pdf');
+  });
+
+  $('yr').textContent = new Date().getFullYear();
+  updatePdfTrip();
+})();
+</script>
+</body>
+</html>
