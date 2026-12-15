@@ -172,11 +172,11 @@ tailwind.config = { theme: { extend: { colors: { ink:'#12263A', sea:'#0E7C86', s
       tips:['Day pass covers trams, metro and buses','Walk uphill in the morning, ride down later','Skip tourist-menu restaurants near main squares'] }
   ];
   const ADDONS = [
-    { id:'flights', t:'Flights', d:'Compare fares and flexible dates to find the cheapest way in.', cta:'Find flights', ic:'M2 16l20-8-8 12-3-5-9 1z' },
+    { id:'flights', url:'https://aviasales.tpx.gr/IKugjX4y', t:'Flights', d:'Compare fares and flexible dates to find the cheapest way in.', cta:'Find flights', ic:'M2 16l20-8-8 12-3-5-9 1z' },
     { id:'hotels', t:'Hotels', d:'Stays near the sights, with free cancellation where possible.', cta:'Browse hotels', ic:'M3 20V8l9-5 9 5v12M9 20v-6h6v6' },
-    { id:'tours', t:'Tours & Activities', d:'Skip-the-line tickets, food tours and day trips.', cta:'See activities', ic:'M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z' },
+    { id:'tours', url:'https://tpx.gr/8R2TL4Ur', t:'Tours & Activities', d:'Skip-the-line tickets, food tours and day trips.', cta:'See activities', ic:'M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z' },
     { id:'insurance', t:'Travel Insurance', d:'Cover for cancellations, delays and medical surprises.', cta:'Get a quote', ic:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z' },
-    { id:'esim', t:'Travel eSIMs', d:'Mobile data the moment you land, with no roaming fees.', cta:'Get an eSIM', ic:'M7 3h7l4 4v14H7zM10 12h5M10 16h5' }
+    { id:'esim', url:'https://airalo.tpx.gr/oWwtFGZC', t:'Travel eSIMs', d:'Mobile data the moment you land, with no roaming fees.', cta:'Get an eSIM', ic:'M7 3h7l4 4v14H7zM10 12h5M10 16h5' }
   ];
   const VIBES = ['All Vibes','Food & Culture','Winter & Alpine','City Break','Beach & Relax'];
   const LENS = ['Any Length','2-Day Sample','4-5 Days'];
@@ -206,8 +206,10 @@ tailwind.config = { theme: { extend: { colors: { ink:'#12263A', sea:'#0E7C86', s
       </div>
       <h3 class="mt-4 text-lg font-bold">${a.t}</h3>
       <p class="mt-1 text-sm text-slate-600 flex-1">${a.d}</p>
-      <span class="mt-4 self-start text-[11px] font-semibold bg-amber-100 text-amber-800 rounded-full px-2.5 py-1">Affiliate link or widget goes here</span>
-      <a href="#${a.id}" rel="sponsored noopener" class="mt-3 text-center font-bold rounded-full bg-ink text-white px-5 py-2.5 hover:bg-sea transition">${a.cta}</a>
+      ${a.url
+        ? '<span class="mt-4 self-start text-[11px] font-semibold bg-emerald-100 text-emerald-800 rounded-full px-2.5 py-1">Partner link</span>'
+        : '<span class="mt-4 self-start text-[11px] font-semibold bg-amber-100 text-amber-800 rounded-full px-2.5 py-1">Affiliate link or widget goes here</span>'}
+      <a href="${a.url || '#' + a.id}" ${a.url ? 'target="_blank"' : ''} rel="sponsored noopener" class="mt-3 text-center font-bold rounded-full bg-ink text-white px-5 py-2.5 hover:bg-sea transition">${a.cta}</a>
     </article>`).join('');
 
   // Picking
