@@ -51,7 +51,7 @@ tailwind.config = { theme: { extend: { colors: { ink:'#12263A', sea:'#0E7C86', s
       alt="From tiring daily routine to an energizing winter trip"
       style="max-width: 100%; height: auto; border-radius: 12px;"
       class="mt-8 mx-auto shadow-lg"
-      onerror="this.style.display='none'"
+      onerror="if(!this.dataset.retry){this.dataset.retry=1;this.src='routine-to-trip.jpg';}else{this.style.display='none';}"
     />
 
     <div class="mt-8 space-y-3" aria-label="Trip filters">
