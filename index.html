@@ -89,6 +89,12 @@ tailwind.config = { theme: { extend: { colors: { ink:'#12263A', sea:'#0E7C86', s
       <p class="mt-2 text-slate-600">Your sample for: <strong id="pdfTrip">Turin & Northern Italy Winter Escape</strong></p>
       <p id="pdfHint" class="text-sm text-slate-500 mt-1">Spin a different trip above and this sample adapts to it.</p>
 
+      <div id="langBox" class="mt-4 flex items-center gap-2 text-sm" role="group" aria-label="PDF language">
+        <span class="text-slate-500">PDF language:</span>
+        <button type="button" data-lang="en" aria-pressed="true" class="pill px-4 py-1.5 rounded-full border-2 border-slate-200 bg-white font-semibold hover:border-sea">English</button>
+        <button type="button" data-lang="it" aria-pressed="false" class="pill px-4 py-1.5 rounded-full border-2 border-slate-200 bg-white font-semibold hover:border-sea">Italiano</button>
+      </div>
+
       <form id="leadForm" class="mt-6 flex flex-col sm:flex-row gap-3" novalidate>
         <label for="email" class="sr-only">Email address</label>
         <input id="email" type="email" required placeholder="you@email.com" class="flex-1 rounded-full border-2 border-slate-200 px-5 py-3 focus:border-sea outline-none">
@@ -173,9 +179,9 @@ tailwind.config = { theme: { extend: { colors: { ink:'#12263A', sea:'#0E7C86', s
   ];
   const ADDONS = [
     { id:'flights', url:'https://aviasales.tpx.gr/IKugjX4y', t:'Flights', d:'Compare fares and flexible dates to find the cheapest way in.', cta:'Find flights', ic:'M2 16l20-8-8 12-3-5-9 1z' },
-    { id:'hotels', t:'Hotels', d:'Stays near the sights, with free cancellation where possible.', cta:'Browse hotels', ic:'M3 20V8l9-5 9 5v12M9 20v-6h6v6' },
+    { id:'hotels', url:'https://klook.tpx.gr/y8JhocEh', t:'Hotels', d:'Stays near the sights, with free cancellation where possible.', cta:'Browse hotels', ic:'M3 20V8l9-5 9 5v12M9 20v-6h6v6' },
     { id:'tours', url:'https://tpx.gr/8R2TL4Ur', t:'Tours & Activities', d:'Skip-the-line tickets, food tours and day trips.', cta:'See activities', ic:'M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z' },
-    { id:'insurance', t:'Travel Insurance', d:'Cover for cancellations, delays and medical surprises.', cta:'Get a quote', ic:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z' },
+    { id:'insurance', url:'https://klook.tpx.gr/y8JhocEh', t:'Travel Insurance', d:'Cover for cancellations, delays and medical surprises.', cta:'Get a quote', ic:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z' },
     { id:'esim', url:'https://airalo.tpx.gr/oWwtFGZC', t:'Travel eSIMs', d:'Mobile data the moment you land, with no roaming fees.', cta:'Get an eSIM', ic:'M7 3h7l4 4v14H7zM10 12h5M10 16h5' }
   ];
   const VIBES = ['All Vibes','Food & Culture','Winter & Alpine','City Break','Beach & Relax'];
@@ -262,7 +268,20 @@ tailwind.config = { theme: { extend: { colors: { ink:'#12263A', sea:'#0E7C86', s
 
   // Lead magnet
   const trip = () => current || TRIPS[0];
-  function updatePdfTrip() { $('pdfTrip').textContent = trip().title; }
+  // Ready-made Turin PDFs (keep these files in the same folder as index.html)
+  const TURIN_PDFS = {
+    en: 'Turin%20%26%20Northern%20Italy%20Winter%20Escape%20%E2%80%94%202-Day%20Sample%20Itinerary.pdf',
+    it: 'Torino%20e%20Nord%20Italia%20%E2%80%94%20Fuga%20Invernale%20di%202%20Giorni.pdf'
+  };
+  let lang = 'en';
+  document.querySelectorAll('#langBox [data-lang]').forEach(b => b.addEventListener('click', () => {
+    lang = b.dataset.lang;
+    document.querySelectorAll('#langBox [data-lang]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  }));
+  function updatePdfTrip() {
+    $('pdfTrip').textContent = trip().title;
+    $('langBox').classList.toggle('hidden', trip().id !== 'turin');
+  }
   $('leadForm').addEventListener('submit', e => {
     e.preventDefault();
     const v = $('email').value.trim();
@@ -278,6 +297,13 @@ tailwind.config = { theme: { extend: { colors: { ink:'#12263A', sea:'#0E7C86', s
 
   $('dlBtn').addEventListener('click', () => {
     if (!unlocked) return;
+    if (trip().id === 'turin') {
+      const a = document.createElement('a');
+      a.href = TURIN_PDFS[lang];
+      a.download = decodeURIComponent(TURIN_PDFS[lang]);
+      document.body.appendChild(a); a.click(); a.remove();
+      return;
+    }
     if (!window.jspdf) { $('pdfErr').classList.remove('hidden'); return; }
     const t = trip(), doc = new window.jspdf.jsPDF({ unit:'pt', format:'a4' });
     const W = 595, M = 48; let y = 0;
