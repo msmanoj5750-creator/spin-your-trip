@@ -23,6 +23,8 @@ tailwind.config = { theme: { extend: { colors: { ink:'#12263A', sea:'#0E7C86', s
   @keyframes flick { 50% { opacity:.45; transform: translateY(-3px); } }
   .land { animation: land .5s cubic-bezier(.2,1.4,.4,1); }
   @keyframes land { from { transform: scale(.92); opacity:.3; } to { transform: scale(1); opacity:1; } }
+  .info-panel { display:none; }
+  .info-panel:target { display:block; animation: land .4s ease-out; }
   :focus-visible { outline: 3px solid #FFC83D; outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior:auto !important; } }
 </style>
@@ -188,13 +190,14 @@ tailwind.config = { theme: { extend: { colors: { ink:'#12263A', sea:'#0E7C86', s
 </section>
 
 <!-- ABOUT / CONTACT / PRIVACY / TERMS -->
-<section class="max-w-4xl mx-auto px-5 py-16 space-y-6">
-  <article id="about" class="scroll-mt-20 rounded-3xl border border-slate-100 shadow-sm p-6 sm:p-8 bg-white">
+<section class="max-w-4xl mx-auto px-5">
+  <article id="about" class="info-panel scroll-mt-20 my-12 rounded-3xl border border-slate-100 shadow-sm p-6 sm:p-8 bg-white">
     <h2 class="text-2xl font-extrabold tracking-tight">About</h2>
     <p class="mt-3 text-slate-600 leading-relaxed">Spin Your Trip helps travelers move past endless tabs and generic lists with curated, practical itineraries, starting with our 5-day winter guide to Turin and Northern Italy (available in English and Italian). Every route is built around real geography, seasonal rhythm, local food culture, and clear coordinates so you can spend less time planning and more time exploring.</p>
+    <a href="#top" class="inline-block mt-6 text-sm font-bold text-sea underline">Close &times;</a>
   </article>
 
-  <article id="contact" class="scroll-mt-20 rounded-3xl border border-slate-100 shadow-sm p-6 sm:p-8 bg-white">
+  <article id="contact" class="info-panel scroll-mt-20 my-12 rounded-3xl border border-slate-100 shadow-sm p-6 sm:p-8 bg-white">
     <h2 class="text-2xl font-extrabold tracking-tight">Contact</h2>
     <p class="mt-3 text-slate-600 leading-relaxed">Have a question about Spin Your Trip, a recommendation in one of our guides, or a download issue with your order?</p>
     <ul class="mt-4 space-y-2 text-slate-600 list-disc pl-5">
@@ -202,9 +205,10 @@ tailwind.config = { theme: { extend: { colors: { ink:'#12263A', sea:'#0E7C86', s
       <li><strong class="text-ink">Guide &amp; receipt support:</strong> If you already bought a digital guide on Gumroad, replying directly to your Gumroad receipt email helps match your order quickly.</li>
       <li><strong class="text-ink">Location:</strong> Turin &amp; Northern Italy focus.</li>
     </ul>
+    <a href="#top" class="inline-block mt-6 text-sm font-bold text-sea underline">Close &times;</a>
   </article>
 
-  <article id="privacy" class="scroll-mt-20 rounded-3xl border border-slate-100 shadow-sm p-6 sm:p-8 bg-white">
+  <article id="privacy" class="info-panel scroll-mt-20 my-12 rounded-3xl border border-slate-100 shadow-sm p-6 sm:p-8 bg-white">
     <h2 class="text-2xl font-extrabold tracking-tight">Privacy Policy</h2>
     <p class="mt-3 text-slate-600 leading-relaxed">Spin Your Trip respects your privacy and collects only what is needed to run the site and respond to messages you send.</p>
     <ul class="mt-4 space-y-2 text-slate-600 list-disc pl-5">
@@ -213,9 +217,10 @@ tailwind.config = { theme: { extend: { colors: { ink:'#12263A', sea:'#0E7C86', s
       <li><strong class="text-ink">Digital guide purchases (Gumroad):</strong> Payments, billing details, and file delivery for digital guides are processed by Gumroad as Merchant of Record under Gumroad's own privacy policy and terms.</li>
       <li><strong class="text-ink">Affiliate links:</strong> Outbound links to third-party services or bookings may use referral/affiliate tracking so commissions are credited properly.</li>
     </ul>
+    <a href="#top" class="inline-block mt-6 text-sm font-bold text-sea underline">Close &times;</a>
   </article>
 
-  <article id="terms" class="scroll-mt-20 rounded-3xl border border-slate-100 shadow-sm p-6 sm:p-8 bg-white">
+  <article id="terms" class="info-panel scroll-mt-20 my-12 rounded-3xl border border-slate-100 shadow-sm p-6 sm:p-8 bg-white">
     <h2 class="text-2xl font-extrabold tracking-tight">Terms</h2>
     <p class="mt-3 text-slate-600 leading-relaxed">By browsing Spin Your Trip or purchasing a digital travel guide, you agree to the following terms:</p>
     <ul class="mt-4 space-y-2 text-slate-600 list-disc pl-5">
@@ -224,6 +229,7 @@ tailwind.config = { theme: { extend: { colors: { ink:'#12263A', sea:'#0E7C86', s
       <li><strong class="text-ink">Digital delivery &amp; refunds:</strong> Digital guides are delivered electronically via Gumroad. Sales of digital downloads are generally final once accessed or downloaded, except where mandatory consumer law provides otherwise or if there is a billing/file issue. Contact us or reply to your Gumroad receipt if something goes wrong.</li>
       <li><strong class="text-ink">Affiliate &amp; third-party links:</strong> Third-party booking sites and external links operate independently under their own terms and policies.</li>
     </ul>
+    <a href="#top" class="inline-block mt-6 text-sm font-bold text-sea underline">Close &times;</a>
   </article>
 </section>
 
@@ -430,6 +436,9 @@ tailwind.config = { theme: { extend: { colors: { ink:'#12263A', sea:'#0E7C86', s
     doc.text(doc.splitTextToSize('Want the full plan? Get the Full Master Itinerary + 35+ Google Maps Pins at spinyourtrip.com. Prices and opening hours change, so confirm before you go.', W - 2*M), M, y);
     doc.save('spin-your-trip-' + t.id + '-2-day-sample.pdf');
   });
+
+  function openPanel() { const el = location.hash && document.querySelector('.info-panel' + location.hash); if (el) setTimeout(() => el.scrollIntoView({ behavior:'smooth', block:'start' }), 30); }
+  window.addEventListener('hashchange', openPanel); openPanel();
 
   $('yr').textContent = new Date().getFullYear();
   updatePdfTrip();
